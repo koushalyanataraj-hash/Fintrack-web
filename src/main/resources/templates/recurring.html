@@ -1,0 +1,547 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recurring Transactions | FinTrack</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #14192d;
+            color: #ffffff;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #aab1c8;
+            margin-top: 8px;
+        }
+
+        .back-btn {
+            background: #8264ff;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .card {
+            background: #232a44;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        .summary {
+            border-left: 4px solid #8264ff;
+        }
+
+        .summary p {
+            color: #aab1c8;
+            margin-bottom: 10px;
+        }
+
+        .summary h2 {
+            font-size: 28px;
+        }
+
+        h2.section-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            color: #cbd1e4;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            background: #14192d;
+            color: white;
+            border: 1px solid #414967;
+            padding: 12px;
+            border-radius: 8px;
+            outline: none;
+            width: 100%;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #8264ff;
+        }
+
+        select option {
+            background: #232a44;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 75px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .submit-btn {
+            background: #8264ff;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover, .back-btn:hover {
+            background: #6c4ce6;
+        }
+
+        .message {
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background: #173f34;
+            color: #8df0c2;
+        }
+
+        .error {
+            background: #4b242c;
+            color: #ffaaaa;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #414967;
+        }
+
+        th {
+            color: #aab1c8;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .income {
+            color: #4ade80;
+        }
+
+        .expense {
+            color: #ff7777;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .active {
+            background: #174936;
+            color: #8df0c2;
+        }
+
+        .paused {
+            background: #4b3b20;
+            color: #ffd580;
+        }
+
+        .action-form {
+            display: inline-block;
+            margin: 3px;
+        }
+
+        .action-btn {
+            border: none;
+            padding: 7px 11px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .toggle-btn {
+            background: #6650c9;
+        }
+
+        .delete-btn {
+            background: #b83d4d;
+        }
+
+        .process-btn {
+            background: #8264ff;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .process-btn:hover {
+            background: #6c4ce6;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #aab1c8;
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .table-heading .section-title {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 850px) {
+            body {
+                padding: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <div>
+            <h1>Recurring Transactions</h1>
+            <p class="subtitle">
+                Manage your regularly scheduled income and expenses.
+            </p>
+        </div>
+
+        <a th:href="@{/dashboard}" class="back-btn">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Messages -->
+    <div th:if="${success}" class="message success"
+         th:text="${success}"></div>
+
+    <div th:if="${error}" class="message error"
+         th:text="${error}"></div>
+
+    <!-- Summary -->
+    <div class="card summary">
+        <p>Total Active Scheduled Amount</p>
+        <h2>
+            ₹<span th:text="${totalActiveAmount}">0.00</span>
+        </h2>
+    </div>
+
+    <!-- Add Recurring Transaction -->
+    <div class="card">
+
+        <h2 class="section-title">
+            Add Recurring Transaction
+        </h2>
+
+        <form th:action="@{/recurring/add}"
+              th:object="${newTransaction}"
+              method="post">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Transaction Type</label>
+                    <select th:field="*{transactionType}" required>
+                        <option value="">Select Type</option>
+                        <option value="Income">Income</option>
+                        <option value="Expense">Expense</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Amount (₹)</label>
+                    <input type="number"
+                           th:field="*{amount}"
+                           min="0.01"
+                           step="0.01"
+                           placeholder="Enter amount"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text"
+                           th:field="*{description}"
+                           maxlength="150"
+                           placeholder="e.g. Monthly salary">
+                </div>
+
+                <div class="form-group">
+                    <label>Category</label>
+                    <input type="text"
+                           th:field="*{category}"
+                           maxlength="100"
+                           placeholder="e.g. Salary / Rent">
+                </div>
+
+                <div class="form-group">
+                    <label>Account</label>
+                    <input type="text"
+                           th:field="*{account}"
+                           maxlength="100"
+                           placeholder="e.g. Savings Account">
+                </div>
+
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <input type="text"
+                           th:field="*{paymentMethod}"
+                           maxlength="100"
+                           placeholder="e.g. UPI / Cash">
+                </div>
+
+                <div class="form-group">
+                    <label>Frequency</label>
+                    <select th:field="*{frequency}" required>
+                        <option value="">Select Frequency</option>
+                        <option value="Daily">Daily</option>
+                        <option value="Weekly">Weekly</option>
+                        <option value="Monthly">Monthly</option>
+                        <option value="Yearly">Yearly</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Next Due Date</label>
+                    <input type="date"
+                           th:field="*{nextDueDate}"
+                           required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Notes</label>
+                    <textarea th:field="*{notes}"
+                              maxlength="255"
+                              placeholder="Additional details (optional)"></textarea>
+                </div>
+
+            </div>
+
+            <button type="submit" class="submit-btn">
+                + Add Recurring Transaction
+            </button>
+
+        </form>
+    </div>
+
+    <!-- Scheduled Transactions -->
+    <div class="card">
+
+        <div class="table-heading">
+
+            <h2 class="section-title">
+                Scheduled Transactions
+            </h2>
+
+            <form th:action="@{/recurring/process}"
+                  method="post"
+                  onsubmit="return confirm('Process all due recurring transactions? This will create actual income or expense records.');">
+
+                <button type="submit" class="process-btn">
+                    ⚡ Process Due Transactions
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Category</th>
+                    <th>Account</th>
+                    <th>Frequency</th>
+                    <th>Next Due</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="transaction : ${transactions}">
+
+                    <td th:text="${transaction.transactionType}"
+                        th:class="${transaction.transactionType == 'Income' ? 'income' : 'expense'}">
+                    </td>
+
+                    <td th:text="${transaction.description != null ? transaction.description : '-'}">
+                    </td>
+
+                    <td>
+                        ₹<span th:text="${transaction.amount}"></span>
+                    </td>
+
+                    <td th:text="${transaction.category != null ? transaction.category : '-'}">
+                    </td>
+
+                    <td th:text="${transaction.account != null ? transaction.account : '-'}">
+                    </td>
+
+                    <td th:text="${transaction.frequency}"></td>
+
+                    <td th:text="${transaction.nextDueDate}"></td>
+
+                    <td>
+                        <span class="status"
+                              th:classappend="${transaction.active ? ' active' : ' paused'}"
+                              th:text="${transaction.active ? 'Active' : 'Paused'}">
+                        </span>
+                    </td>
+
+                    <td>
+
+                        <!-- Pause / Resume -->
+                        <form th:action="@{/recurring/toggle}"
+                              method="post"
+                              class="action-form">
+
+                            <input type="hidden"
+                                   name="recurringId"
+                                   th:value="${transaction.recurringId}">
+
+                            <input type="hidden"
+                                   name="active"
+                                   th:value="${!transaction.active}">
+
+                            <button type="submit"
+                                    class="action-btn toggle-btn"
+                                    th:text="${transaction.active ? 'Pause' : 'Resume'}">
+                            </button>
+
+                        </form>
+
+                        <!-- Delete -->
+                        <form th:action="@{/recurring/delete}"
+                              method="post"
+                              class="action-form"
+                              onsubmit="return confirm('Delete this recurring schedule?');">
+
+                            <input type="hidden"
+                                   name="recurringId"
+                                   th:value="${transaction.recurringId}">
+
+                            <button type="submit"
+                                    class="action-btn delete-btn">
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(transactions)}">
+                    <td colspan="9" class="empty">
+                        No recurring transactions found.
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

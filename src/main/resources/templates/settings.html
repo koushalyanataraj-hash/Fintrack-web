@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings | FinTrack</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #14192d;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            position: fixed;
+            background: #0f1323;
+            padding: 30px 18px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #a18aff;
+            margin-bottom: 35px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #c5c9dc;
+            text-decoration: none;
+            padding: 13px 15px;
+            border-radius: 9px;
+            margin-bottom: 7px;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #302852;
+            color: white;
+        }
+
+        .main {
+            margin-left: 240px;
+            padding: 40px;
+        }
+
+        h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #a5abc2;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: #232a44;
+            border: 1px solid #343d5e;
+            border-radius: 15px;
+            padding: 28px;
+            max-width: 750px;
+            margin-bottom: 25px;
+        }
+
+        .card h2 {
+            font-size: 21px;
+            margin-bottom: 20px;
+            color: #c4b5fd;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #d5d8e8;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin-bottom: 18px;
+            background: #151b30;
+            border: 1px solid #414b6d;
+            border-radius: 8px;
+            color: white;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #a18aff;
+        }
+
+        button {
+            background: #8264ff;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #6c4ce6;
+        }
+
+        .message {
+            max-width: 750px;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        .success {
+            background: #164b37;
+            color: #a7f3d0;
+        }
+
+        .error {
+            background: #54252c;
+            color: #fecaca;
+        }
+
+        .username-display {
+            color: #a5abc2;
+            margin-bottom: 20px;
+        }
+
+        @media(max-width: 800px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="logo">FinTrack</div>
+
+    <a href="/dashboard">Dashboard</a>
+    <a href="/income">Income</a>
+    <a href="/expenses">Expenses</a>
+    <a href="/accounts">Accounts</a>
+    <a href="/transfers">Transfers</a>
+    <a href="/budgets">Budgets</a>
+    <a href="/savings-goals">Savings Goals</a>
+    <a href="/transactions">Transaction History</a>
+    <a href="/reports">Reports & Analytics</a>
+    <a href="/settings" class="active">Settings</a>
+</div>
+
+<div class="main">
+
+    <h1>Settings</h1>
+    <p class="subtitle">Manage your account and security preferences.</p>
+
+    <div th:if="${success}" class="message success"
+         th:text="${success}"></div>
+
+    <div th:if="${error}" class="message error"
+         th:text="${error}"></div>
+
+    <!-- Profile Settings -->
+    <div class="card">
+        <h2>Profile Settings</h2>
+
+        <p class="username-display">
+            Current username:
+            <strong th:text="${username}"></strong>
+        </p>
+
+        <form action="/settings/update-username" method="post">
+
+            <label for="username">New Username</label>
+
+            <input type="text"
+                   id="username"
+                   name="username"
+                   maxlength="50"
+                   required
+                   th:value="${username}">
+
+            <button type="submit">Update Username</button>
+
+        </form>
+    </div>
+
+    <!-- Password Settings -->
+    <div class="card">
+        <h2>Change Password</h2>
+
+        <form action="/settings/change-password" method="post">
+
+            <label for="currentPassword">Current Password</label>
+            <input type="password"
+                   id="currentPassword"
+                   name="currentPassword"
+                   autocomplete="current-password"
+                   required>
+
+            <label for="newPassword">New Password</label>
+            <input type="password"
+                   id="newPassword"
+                   name="newPassword"
+                   minlength="8"
+                   maxlength="128"
+                   autocomplete="new-password"
+                   required>
+
+            <label for="confirmPassword">Confirm New Password</label>
+            <input type="password"
+                   id="confirmPassword"
+                   name="confirmPassword"
+                   minlength="8"
+                   maxlength="128"
+                   autocomplete="new-password"
+                   required>
+
+            <button type="submit">Change Password</button>
+
+        </form>
+    </div>
+
+</div>
+
+</body>
+</html>

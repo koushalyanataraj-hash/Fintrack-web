@@ -1,0 +1,407 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recurring Transaction History | FinTrack</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #14192d;
+            color: #ffffff;
+            padding: 35px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #a78bfa;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #aab0c5;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .back-btn,
+        .download-btn,
+        .filter-btn,
+        .reset-btn {
+            text-decoration: none;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: inline-block;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .back-btn {
+            background: #8264ff;
+        }
+
+        .download-btn {
+            background: #16a34a;
+        }
+
+        .filter-btn {
+            background: #8264ff;
+        }
+
+        .reset-btn {
+            background: #475569;
+        }
+
+        .back-btn:hover,
+        .filter-btn:hover {
+            background: #6d4ee8;
+        }
+
+        .download-btn:hover {
+            background: #15803d;
+        }
+
+        .reset-btn:hover {
+            background: #334155;
+        }
+
+        .card {
+            background: #232a45;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            color: #c4b5fd;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 9px;
+            color: #c4b5fd;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 7px;
+            border: 1px solid #47516f;
+            background: #1b223b;
+            color: white;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #a78bfa;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #39415f;
+        }
+
+        th {
+            color: #b9a9ff;
+            background: #1b223b;
+        }
+
+        td {
+            color: #e0e3f0;
+        }
+
+        .income {
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .expense {
+            color: #fb7185;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            color: #aab0c5;
+            padding: 30px;
+        }
+
+        .count {
+            color: #aab0c5;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 900px) {
+            .filter-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <div>
+            <h1>Recurring Transaction History</h1>
+            <p class="subtitle">
+                View and filter all processed recurring transactions.
+            </p>
+        </div>
+
+        <div class="header-buttons">
+
+            <a th:href="@{/recurring-history/export(
+                search=${search},
+                type=${selectedType},
+                fromDate=${fromDate},
+                toDate=${toDate}
+            )}" class="download-btn">
+                Download CSV
+            </a>
+
+            <a href="/recurring" class="back-btn">
+                Back to Recurring Transactions
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- Search and Filter Section -->
+
+    <div class="card">
+
+        <h2>Search and Filter Transactions</h2>
+
+        <form action="/recurring-history" method="get">
+
+            <div class="filter-grid">
+
+                <div class="form-group">
+
+                    <label for="search">Search</label>
+
+                    <input
+                        type="text"
+                        id="search"
+                        name="search"
+                        placeholder="Description or category"
+                        th:value="${search}">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="type">Transaction Type</label>
+
+                    <select id="type" name="type">
+
+                        <option value="All"
+                            th:selected="${selectedType == 'All'}">
+                            All Transactions
+                        </option>
+
+                        <option value="Income"
+                            th:selected="${selectedType == 'Income'}">
+                            Income
+                        </option>
+
+                        <option value="Expense"
+                            th:selected="${selectedType == 'Expense'}">
+                            Expense
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="fromDate">From Date</label>
+
+                    <input
+                        type="date"
+                        id="fromDate"
+                        name="fromDate"
+                        th:value="${fromDate}">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="toDate">To Date</label>
+
+                    <input
+                        type="date"
+                        id="toDate"
+                        name="toDate"
+                        th:value="${toDate}">
+
+                </div>
+
+            </div>
+
+            <div class="filter-actions">
+
+                <button type="submit" class="filter-btn">
+                    Apply Filters
+                </button>
+
+                <a href="/recurring-history" class="reset-btn">
+                    Reset Filters
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- Transaction History Table -->
+
+    <div class="card">
+
+        <h2>Processed Transactions</h2>
+
+        <p class="count">
+            Total Records:
+            <strong th:text="${history.size()}">0</strong>
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>History ID</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Category</th>
+                        <th>Account</th>
+                        <th>Transaction Date</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="item : ${history}">
+
+                        <td th:text="${item.historyId}"></td>
+
+                        <td>
+                            <span
+                                th:text="${item.transactionType}"
+                                th:classappend="${item.transactionType == 'Income'} ? ' income' : ' expense'">
+                            </span>
+                        </td>
+
+                        <td th:text="${item.description ?: '-'}"></td>
+
+                        <td>
+                            ₹<span th:text="${item.amount}"></span>
+                        </td>
+
+                        <td th:text="${item.category ?: '-'}"></td>
+
+                        <td th:text="${item.account ?: '-'}"></td>
+
+                        <td th:text="${item.transactionDate}"></td>
+
+                        <td th:text="${item.notes ?: '-'}"></td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(history)}">
+
+                        <td colspan="8" class="empty">
+                            No recurring transaction history available for these filters.
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FinTrack - Edit Income</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #14192d;
+            color: white;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .panel {
+            background: #232a44;
+            padding: 35px;
+            border-radius: 14px;
+            border: 1px solid #343b59;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #aaaec2;
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            color: #c5c8d6;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            background: #14192d;
+            color: white;
+            border: 1px solid #454c68;
+            border-radius: 7px;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #8264ff;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        button, .cancel {
+            padding: 13px 22px;
+            border: none;
+            border-radius: 7px;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        button {
+            background: #8264ff;
+        }
+
+        button:hover {
+            background: #6c4ee8;
+        }
+
+        .cancel {
+            background: #454c68;
+        }
+
+        .cancel:hover {
+            background: #343b59;
+        }
+
+        .error {
+            background: #572b38;
+            color: #ffc0cb;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+        }
+
+        @media(max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full {
+                grid-column: auto;
+            }
+
+            .buttons {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <section class="panel">
+
+            <h1>Edit Income</h1>
+
+            <p class="subtitle">
+                Update your income transaction details.
+            </p>
+
+            <div th:if="${error}" class="error"
+                 th:text="${error}"></div>
+
+            <form action="/income/update" method="post">
+
+                <input type="hidden"
+                       name="incomeId"
+                       th:value="${income.incomeId}">
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label>Income Date</label>
+
+                        <input type="date"
+                               name="incomeDate"
+                               th:value="${income.incomeDate}"
+                               required>
+                    </div>
+
+                    <div class="field">
+                        <label>Amount (₹)</label>
+
+                        <input type="number"
+                               name="amount"
+                               min="0.01"
+                               max="99999999.99"
+                               step="any"
+                               th:value="${income.amount}"
+                               required>
+                    </div>
+
+                    <div class="field">
+                        <label>Income Source</label>
+
+                        <input type="text"
+                               name="source"
+                               maxlength="100"
+                               th:value="${income.source}"
+                               placeholder="Enter income source">
+                    </div>
+
+                    <div class="field">
+                        <label>Category</label>
+
+                        <select name="category">
+                            <option value="">Select Category</option>
+
+                            <option value="Salary"
+                                th:selected="${income.category == 'Salary'}">
+                                Salary
+                            </option>
+
+                            <option value="Business"
+                                th:selected="${income.category == 'Business'}">
+                                Business
+                            </option>
+
+                            <option value="Freelancing"
+                                th:selected="${income.category == 'Freelancing'}">
+                                Freelancing
+                            </option>
+
+                            <option value="Investment"
+                                th:selected="${income.category == 'Investment'}">
+                                Investment
+                            </option>
+
+                            <option value="Interest"
+                                th:selected="${income.category == 'Interest'}">
+                                Interest
+                            </option>
+
+                            <option value="Gift"
+                                th:selected="${income.category == 'Gift'}">
+                                Gift
+                            </option>
+
+                            <option value="Other"
+                                th:selected="${income.category == 'Other'}">
+                                Other
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Account</label>
+
+                        <input type="text"
+                               name="account"
+                               maxlength="50"
+                               th:value="${income.account}"
+                               placeholder="Enter account name">
+                    </div>
+
+                    <div class="field full">
+                        <label>Notes</label>
+
+                        <textarea name="notes"
+                                  maxlength="255"
+                                  th:text="${income.notes}"
+                                  placeholder="Additional details"></textarea>
+                    </div>
+
+                </div>
+
+                <div class="buttons">
+
+                    <button type="submit">
+                        Update Income
+                    </button>
+
+                    <a href="/income" class="cancel">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Expense | FinTrack</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #14192d;
+            color: white;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 30px auto;
+            background: #232a44;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: #a995ff;
+        }
+
+        label {
+            display: block;
+            margin: 16px 0 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #414966;
+            border-radius: 7px;
+            background: #171d32;
+            color: white;
+        }
+
+        button, .cancel {
+            display: inline-block;
+            padding: 12px 22px;
+            margin-top: 22px;
+            border: none;
+            border-radius: 7px;
+            background: #8264ff;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .cancel {
+            background: #414966;
+            margin-left: 10px;
+        }
+
+        .message {
+            background: #572b35;
+            color: #ffb4bd;
+            padding: 12px;
+            border-radius: 7px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Edit Expense</h1>
+
+    <p>Update your expense details below.</p>
+
+    <div th:if="${errorMessage}"
+         class="message"
+         th:text="${errorMessage}">
+    </div>
+
+    <form th:action="@{/expenses/update}" method="post">
+
+        <input type="hidden"
+               name="expenseId"
+               th:value="${expense.expenseId}">
+
+        <label>Expense Date</label>
+
+        <input type="date"
+               name="expenseDate"
+               th:value="${expense.expenseDate}"
+               required>
+
+        <label>Amount (₹)</label>
+
+        <input type="number"
+               name="amount"
+               min="0.01"
+               max="99999999.99"
+               step="0.01"
+               th:value="${expense.amount}"
+               required>
+
+        <label>Category</label>
+
+        <select name="category">
+
+            <option value="">Select Category</option>
+
+            <option value="Food &amp; Groceries"
+                    th:selected="${expense.category == 'Food & Groceries'}">
+                Food &amp; Groceries
+            </option>
+
+            <option value="Rent"
+                    th:selected="${expense.category == 'Rent'}">
+                Rent
+            </option>
+
+            <option value="Transportation"
+                    th:selected="${expense.category == 'Transportation'}">
+                Transportation
+            </option>
+
+            <option value="Electricity &amp; Water Bills"
+                    th:selected="${expense.category == 'Electricity & Water Bills'}">
+                Electricity &amp; Water Bills
+            </option>
+
+            <option value="Healthcare"
+                    th:selected="${expense.category == 'Healthcare'}">
+                Healthcare
+            </option>
+
+            <option value="Education"
+                    th:selected="${expense.category == 'Education'}">
+                Education
+            </option>
+
+            <option value="Shopping"
+                    th:selected="${expense.category == 'Shopping'}">
+                Shopping
+            </option>
+
+            <option value="Entertainment"
+                    th:selected="${expense.category == 'Entertainment'}">
+                Entertainment
+            </option>
+
+            <option value="Travel"
+                    th:selected="${expense.category == 'Travel'}">
+                Travel
+            </option>
+
+            <option value="Personal Care"
+                    th:selected="${expense.category == 'Personal Care'}">
+                Personal Care
+            </option>
+
+            <option value="Internet &amp; Mobile"
+                    th:selected="${expense.category == 'Internet & Mobile'}">
+                Internet &amp; Mobile
+            </option>
+
+            <option value="Others"
+                    th:selected="${expense.category == 'Others'}">
+                Others
+            </option>
+
+        </select>
+
+        <label>Merchant</label>
+
+        <input type="text"
+               name="merchant"
+               maxlength="100"
+               th:value="${expense.merchant}">
+
+        <label>Payment Method</label>
+
+        <select name="paymentMethod">
+
+            <option value="">Select Payment Method</option>
+
+            <option value="Cash"
+                    th:selected="${expense.paymentMethod == 'Cash'}">
+                Cash
+            </option>
+
+            <option value="UPI"
+                    th:selected="${expense.paymentMethod == 'UPI'}">
+                UPI
+            </option>
+
+            <option value="Debit Card"
+                    th:selected="${expense.paymentMethod == 'Debit Card'}">
+                Debit Card
+            </option>
+
+            <option value="Credit Card"
+                    th:selected="${expense.paymentMethod == 'Credit Card'}">
+                Credit Card
+            </option>
+
+            <option value="Net Banking"
+                    th:selected="${expense.paymentMethod == 'Net Banking'}">
+                Net Banking
+            </option>
+
+            <option value="Other"
+                    th:selected="${expense.paymentMethod == 'Other'}">
+                Other
+            </option>
+
+        </select>
+
+        <label>Account</label>
+
+        <input type="text"
+               name="account"
+               maxlength="50"
+               th:value="${expense.account}">
+
+        <label>Notes</label>
+
+        <textarea name="notes"
+                  maxlength="255"
+                  rows="4"
+                  th:text="${expense.notes}"></textarea>
+
+        <button type="submit">Update Expense</button>
+
+        <a th:href="@{/expenses}" class="cancel">Cancel</a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

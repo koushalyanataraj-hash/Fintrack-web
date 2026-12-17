@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Account | FinTrack</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #14192d;
+            color: white;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 30px auto;
+            background: #232a44;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: #a995ff;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #414966;
+            border-radius: 7px;
+            background: #171d32;
+            color: white;
+        }
+
+        button, .cancel {
+            display: inline-block;
+            padding: 12px 22px;
+            margin-top: 22px;
+            border: none;
+            border-radius: 7px;
+            background: #8264ff;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .cancel {
+            background: #414966;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Edit Account</h1>
+
+    <form action="/accounts/update" method="post">
+
+        <input type="hidden"
+               name="accountId"
+               th:value="${account.accountId}">
+
+        <label>Account Name</label>
+
+        <input type="text"
+               name="accountName"
+               maxlength="100"
+               th:value="${account.accountName}"
+               required>
+
+        <label>Account Type</label>
+
+        <select name="accountType" required>
+
+            <option value="Savings Account"
+                    th:selected="${account.accountType == 'Savings Account'}">
+                Savings Account
+            </option>
+
+            <option value="Current Account"
+                    th:selected="${account.accountType == 'Current Account'}">
+                Current Account
+            </option>
+
+            <option value="Cash"
+                    th:selected="${account.accountType == 'Cash'}">
+                Cash
+            </option>
+
+            <option value="Bank Account"
+                    th:selected="${account.accountType == 'Bank Account'}">
+                Bank Account
+            </option>
+
+            <option value="Credit Card"
+                    th:selected="${account.accountType == 'Credit Card'}">
+                Credit Card
+            </option>
+
+            <option value="Other"
+                    th:selected="${account.accountType == 'Other'}">
+                Other
+            </option>
+
+        </select>
+
+        <label>Opening Balance (₹)</label>
+
+        <input type="number"
+               name="openingBalance"
+               min="0"
+               max="99999999.99"
+               step="0.01"
+               th:value="${account.openingBalance}"
+               required>
+
+        <button type="submit">Update Account</button>
+
+        <a href="/accounts" class="cancel">Cancel</a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

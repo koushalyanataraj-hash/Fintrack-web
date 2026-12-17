@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Accounts | FinTrack</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #14192d;
+            color: white;
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 230px;
+            height: 100vh;
+            background: #0f1323;
+            padding: 25px 15px;
+        }
+
+        .sidebar h2 {
+            color: #8264ff;
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #c5c8d5;
+            text-decoration: none;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 7px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #292345;
+            color: white;
+        }
+
+        .main {
+            margin-left: 230px;
+            padding: 30px;
+        }
+
+        .card {
+            background: #232a44;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #d5d7e3;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #414966;
+            border-radius: 7px;
+            background: #171d32;
+            color: white;
+        }
+
+        button {
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            background: #8264ff;
+            color: white;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #414966;
+        }
+
+        th {
+            color: #a995ff;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .action {
+            color: #a995ff;
+            text-decoration: none;
+            margin-right: 10px;
+        }
+
+        .delete-button {
+            background: #c74755;
+            padding: 7px 12px;
+            margin: 0;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+        }
+
+        .success {
+            background: #174c3b;
+            color: #9df0c5;
+        }
+
+        .error {
+            background: #572b35;
+            color: #ffb4bd;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+        }
+
+        @media(max-width: 850px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <h2>FinTrack</h2>
+
+    <a href="/dashboard">Dashboard</a>
+    <a href="/income">Income</a>
+    <a href="/expenses">Expenses</a>
+    <a href="/accounts" class="active">Accounts</a>
+    <a href="/transfers">Transfers</a>
+    <a href="/budgets">Budgets</a>
+    <a href="/savings-goals">Savings Goals</a>
+    <a href="/transactions">Transaction History</a>
+    <a href="/reports">Reports</a>
+    <a href="/settings">Settings</a>
+
+</div>
+
+<div class="main">
+
+    <h1>Account Management</h1>
+    <p>Manage your bank accounts and opening balances.</p>
+
+    <div th:if="${successMessage}"
+         class="message success"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage}"
+         class="message error"
+         th:text="${errorMessage}">
+    </div>
+
+    <div class="card">
+
+        <h2>Add New Account</h2>
+
+        <form action="/accounts/add" method="post">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Account Name</label>
+
+                    <input type="text"
+                           name="accountName"
+                           maxlength="100"
+                           placeholder="Example: SBI"
+                           required>
+                </div>
+
+                <div>
+                    <label>Account Type</label>
+
+                    <select name="accountType" required>
+                        <option value="">Select Account Type</option>
+                        <option>Savings Account</option>
+                        <option>Current Account</option>
+                        <option>Cash</option>
+                        <option>Bank Account</option>
+                        <option>Credit Card</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Opening Balance (₹)</label>
+
+                    <input type="number"
+                           name="openingBalance"
+                           min="0"
+                           max="99999999.99"
+                           step="0.01"
+                           placeholder="Example: 5000"
+                           required>
+                </div>
+
+            </div>
+
+            <button type="submit">Add Account</button>
+
+        </form>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Your Accounts</h2>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Account Name</th>
+                        <th>Account Type</th>
+                        <th>Opening Balance</th>
+                        <th>Created At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="account : ${accountList}">
+
+                        <td th:text="${account.accountId}"></td>
+
+                        <td th:text="${account.accountName}"></td>
+
+                        <td th:text="${account.accountType}"></td>
+
+                        <td>
+                            ₹<span th:text="${account.openingBalance}"></span>
+                        </td>
+
+                        <td th:text="${account.createdAt != null ? #temporals.format(account.createdAt, 'dd-MM-yyyy HH:mm') : '-'}"></td>
+
+                        <td>
+                            <a class="action"
+                               th:href="@{/accounts/edit/{id}(id=${account.accountId})}">
+                                Edit
+                            </a>
+
+                            <form th:action="@{/accounts/delete/{id}(id=${account.accountId})}"
+                                  method="post"
+                                  style="display:inline;"
+                                  onsubmit="return confirm('Delete this account?');">
+
+                                <button type="submit"
+                                        class="delete-button">
+                                    Delete
+                                </button>
+
+                            </form>
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(accountList)}">
+                        <td colspan="6" class="empty">
+                            No accounts found.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

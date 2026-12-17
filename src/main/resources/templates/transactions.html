@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Transaction History | FinTrack</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #14192d;
+            color: white;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            color: #a18aff;
+        }
+
+        h2 {
+            color: #b6a5ff;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            background: #292f4d;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+        }
+
+        .card {
+            background: #232a45;
+            padding: 24px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 15px;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            color: #c9cde0;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: #171d33;
+            color: white;
+            border: 1px solid #454d70;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #8264ff;
+        }
+
+        button {
+            padding: 12px 17px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .filter-btn {
+            background: #8264ff;
+            color: white;
+        }
+
+        .reset-btn {
+            background: #414b70;
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+            padding: 12px 17px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th {
+            background: #303957;
+            color: #c9baff;
+            padding: 15px;
+            text-align: left;
+        }
+
+        td {
+            padding: 14px 15px;
+            border-bottom: 1px solid #39415f;
+            color: #e1e4f0;
+        }
+
+        tr:hover td {
+            background: #2b3452;
+        }
+
+        .type {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .income {
+            background: #174d3b;
+            color: #8ce5b3;
+        }
+
+        .expense {
+            background: #5b2630;
+            color: #ffabb6;
+        }
+
+        .transfer {
+            background: #273e69;
+            color: #a9c9ff;
+        }
+
+        .amount {
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #aab0c9;
+        }
+
+        .error {
+            background: #5b2630;
+            color: #ffb6c0;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .count {
+            color: #aab0c9;
+            margin-bottom: 15px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>📜 Transaction History</h1>
+        <a href="/dashboard" class="back-btn">← Dashboard</a>
+    </div>
+
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+
+    <!-- Filters -->
+    <div class="card">
+
+        <h2>Search & Filter Transactions</h2>
+
+        <form action="/transactions" method="get">
+
+            <div class="filters">
+
+                <div>
+                    <label>Transaction Type</label>
+
+                    <select name="type">
+                        <option value="All"
+                                th:selected="${selectedType == 'All'}">
+                            All Transactions
+                        </option>
+
+                        <option value="Income"
+                                th:selected="${selectedType == 'Income'}">
+                            Income
+                        </option>
+
+                        <option value="Expense"
+                                th:selected="${selectedType == 'Expense'}">
+                            Expense
+                        </option>
+
+                        <option value="Transfer"
+                                th:selected="${selectedType == 'Transfer'}">
+                            Transfer
+                        </option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Start Date</label>
+                    <input type="date" name="startDate"
+                           th:value="${startDate}">
+                </div>
+
+                <div>
+                    <label>End Date</label>
+                    <input type="date" name="endDate"
+                           th:value="${endDate}">
+                </div>
+
+                <div>
+                    <label>Search</label>
+                    <input type="text" name="search"
+                           placeholder="Search transactions..."
+                           th:value="${search}">
+                </div>
+
+                <div>
+                    <button type="submit" class="filter-btn">
+                        Apply Filters
+                    </button>
+                </div>
+
+                <div>
+                    <a href="/transactions" class="reset-btn">
+                        Reset Filters
+                    </a>
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- Transaction Table -->
+    <div class="card">
+
+        <h2>All Transactions</h2>
+
+        <p class="count">
+            Total transactions:
+            <strong th:text="${#lists.size(transactions)}">0</strong>
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Account</th>
+                    <th>Amount</th>
+                    <th>Notes</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="transaction : ${transactions}">
+
+                    <td th:text="${transaction.transactionId}"></td>
+
+                    <td th:text="${transaction.transactionDate}"></td>
+
+                    <td>
+                        <span class="type"
+                              th:classappend="${#strings.toLowerCase(transaction.transactionType)}"
+                              th:text="${transaction.transactionType}">
+                        </span>
+                    </td>
+
+                    <td th:text="${transaction.description}"></td>
+
+                    <td th:text="${transaction.category != null ? transaction.category : '-'}"></td>
+
+                    <td th:text="${transaction.account != null ? transaction.account : '-'}"></td>
+
+                    <td class="amount"
+                        th:text="'₹' + ${#numbers.formatDecimal(transaction.amount, 1, 2)}">
+                    </td>
+
+                    <td th:text="${transaction.notes != null ? transaction.notes : '-'}"></td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(transactions)}">
+                    <td colspan="8" class="empty">
+                        No transactions found.
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

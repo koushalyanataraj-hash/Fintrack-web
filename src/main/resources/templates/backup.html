@@ -1,0 +1,367 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTrack - Backup & Restore</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #0f1323;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 35px 25px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+        }
+
+        .header p {
+            color: #aab0c5;
+            margin-top: 8px;
+        }
+
+        .back {
+            text-decoration: none;
+            color: white;
+            background: #252c47;
+            padding: 12px 18px;
+            border-radius: 9px;
+        }
+
+        .card {
+            background: #171d33;
+            border: 1px solid #303956;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .card h2 {
+            font-size: 21px;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #aab0c5;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .button {
+            display: inline-block;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 9px;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .primary {
+            background: #8264ff;
+        }
+
+        .primary:hover {
+            background: #7050ed;
+        }
+
+        .danger {
+            background: #d94c64;
+        }
+
+        .danger:hover {
+            background: #bd354e;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .success-message {
+            background: #123d32;
+            color: #76e2b9;
+        }
+
+        .error-message {
+            background: #49232c;
+            color: #ff9aa9;
+        }
+
+        .backup-list {
+            margin-top: 15px;
+        }
+
+        .backup-item {
+            background: #222a43;
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .backup-name {
+            font-weight: bold;
+            word-break: break-word;
+        }
+
+        .backup-info {
+            color: #aab0c5;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        input[type="file"] {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin: 15px 0;
+            background: #222a43;
+            border: 1px solid #3b4665;
+            border-radius: 9px;
+            color: white;
+        }
+
+        .warning {
+            background: #49371e;
+            color: #ffd68a;
+            padding: 15px;
+            border-radius: 9px;
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+
+        .empty {
+            text-align: center;
+            color: #aab0c5;
+            padding: 25px;
+        }
+
+        .folder {
+            color: #aab0c5;
+            font-size: 13px;
+            margin-top: 12px;
+            word-break: break-word;
+        }
+
+        .confirmation {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            color: #ffd68a;
+            margin: 15px 0;
+            line-height: 1.5;
+        }
+
+        .confirmation input {
+            margin-top: 3px;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                padding: 20px 14px;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+
+            .backup-item {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Backup & Restore</h1>
+            <p>Protect and manage your FinTrack financial data.</p>
+        </div>
+
+        <a th:href="@{/dashboard}" class="back">← Dashboard</a>
+    </div>
+
+    <!-- MESSAGES -->
+
+    <div th:if="${successMessage}"
+         class="message success-message"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage}"
+         class="message error-message"
+         th:text="${errorMessage}">
+    </div>
+
+    <!-- CREATE BACKUP -->
+
+    <div class="card">
+
+        <h2>Database Backup</h2>
+
+        <p class="description">
+            Create a complete SQL backup of your FinTrack database.
+            Your backup will be saved in your Documents folder.
+        </p>
+
+        <form th:action="@{/backup/create}" method="post">
+
+            <button type="submit" class="button primary">
+                Create New Backup
+            </button>
+
+        </form>
+
+        <p class="folder">
+            Backup location:
+            <span th:text="${backupDirectory}"></span>
+        </p>
+
+    </div>
+
+    <!-- BACKUP HISTORY -->
+
+    <div class="card">
+
+        <h2>Available Backups</h2>
+
+        <p class="description">
+            View the SQL backup files currently available in your backup folder.
+        </p>
+
+        <div class="backup-list"
+             th:if="${not #lists.isEmpty(backups)}">
+
+            <div class="backup-item"
+                 th:each="backup : ${backups}">
+
+                <div>
+                    <div class="backup-name"
+                         th:text="${backup}">
+                    </div>
+
+                    <div class="backup-info">
+                        SQL Database Backup
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="empty"
+             th:if="${#lists.isEmpty(backups)}">
+
+            No backups available yet. Create your first backup.
+
+        </div>
+
+    </div>
+
+    <!-- RESTORE BACKUP -->
+
+    <div class="card">
+
+        <h2>Restore Database</h2>
+
+        <p class="description">
+            Upload a previously created FinTrack SQL backup file.
+        </p>
+
+        <div class="warning">
+            Warning: Restoring a backup can replace existing database
+            records. Create a fresh backup before proceeding.
+        </div>
+
+        <form th:action="@{/backup/restore}"
+              method="post"
+              enctype="multipart/form-data"
+              onsubmit="return confirmRestore();">
+
+            <label for="backupFile">
+                Select SQL backup file
+            </label>
+
+            <input type="file"
+                   id="backupFile"
+                   name="backupFile"
+                   accept=".sql"
+                   required>
+
+            <label class="confirmation">
+                <input type="checkbox"
+                       id="confirmRestore"
+                       name="confirmRestore"
+                       value="true"
+                       required>
+
+                I understand that restoring can replace existing database data.
+            </label>
+
+            <button type="submit" class="button danger">
+                Restore Database
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+    function confirmRestore() {
+
+        const confirmed =
+            document.getElementById("confirmRestore").checked;
+
+        if (!confirmed) {
+            alert("Please confirm before restoring.");
+            return false;
+        }
+
+        return confirm(
+            "Are you sure? Restoring may replace existing database records."
+        );
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transfers | FinTrack</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #14192d;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #a18aff;
+        }
+
+        .card {
+            background: #232a44;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            background: #343e5e;
+            color: white;
+        }
+
+        button {
+            margin-top: 18px;
+            padding: 12px 25px;
+            background: #8264ff;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #6d4ee8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #414b69;
+            text-align: left;
+        }
+
+        th {
+            color: #b8a8ff;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: #14532d;
+        }
+
+        .error {
+            background: #7f1d1d;
+        }
+
+        a {
+            color: #b8a8ff;
+            text-decoration: none;
+        }
+
+        @media(max-width: 650px) {
+            body {
+                padding: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-wrapper {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Money Transfers</h1>
+    <p>Transfer money between your accounts.</p>
+
+    <p><a href="/dashboard">← Back to Dashboard</a></p>
+
+    <div th:if="${success}" class="message success"
+         th:text="${success}"></div>
+
+    <div th:if="${error}" class="message error"
+         th:text="${error}"></div>
+
+    <div class="card">
+
+        <h2>Add New Transfer</h2>
+
+        <form action="/transfers/add" method="post">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Transfer Date</label>
+                    <input type="date"
+                           name="transferDate"
+                           required>
+                </div>
+
+                <div>
+                    <label>Amount (₹)</label>
+                    <input type="number"
+                           name="amount"
+                           min="0.01"
+                           max="99999999.99"
+                           step="0.01"
+                           required>
+                </div>
+
+                <div>
+                    <label>From Account</label>
+                    <select name="fromAccount" required>
+                        <option value="">Select source account</option>
+                        <option th:each="account : ${accounts}"
+                                th:value="${account}"
+                                th:text="${account}">
+                        </option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>To Account</label>
+                    <select name="toAccount" required>
+                        <option value="">Select destination account</option>
+                        <option th:each="account : ${accounts}"
+                                th:value="${account}"
+                                th:text="${account}">
+                        </option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Notes</label>
+                    <input type="text"
+                           name="notes"
+                           maxlength="255"
+                           placeholder="Optional notes">
+                </div>
+
+            </div>
+
+            <button type="submit">Add Transfer</button>
+
+        </form>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Transfer History</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>From Account</th>
+                        <th>To Account</th>
+                        <th>Amount</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="transfer : ${transfers}">
+                        <td th:text="${transfer.transferId}"></td>
+                        <td th:text="${transfer.transferDate}"></td>
+                        <td th:text="${transfer.fromAccount}"></td>
+                        <td th:text="${transfer.toAccount}"></td>
+                        <td>
+                            ₹<span th:text="${transfer.amount}"></span>
+                        </td>
+                        <td th:text="${transfer.notes}"></td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(transfers)}">
+                        <td colspan="6">No transfers found.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

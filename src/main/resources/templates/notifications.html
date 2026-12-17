@@ -1,0 +1,525 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTrack - Notifications</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #0f1323;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #14192d;
+            padding: 30px 20px;
+            border-right: 1px solid #252c46;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #9b87ff;
+            margin-bottom: 40px;
+        }
+
+        .nav-title {
+            color: #78809d;
+            font-size: 12px;
+            margin: 20px 10px 12px;
+            text-transform: uppercase;
+        }
+
+        .nav-link {
+            display: block;
+            text-decoration: none;
+            color: #b8bfd5;
+            padding: 13px 15px;
+            border-radius: 9px;
+            margin-bottom: 7px;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #292344;
+            color: #a994ff;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .topbar h1 {
+            font-size: 28px;
+        }
+
+        .topbar p {
+            color: #8992af;
+            margin-top: 7px;
+        }
+
+        .count-badge {
+            background: #382b62;
+            color: #c2b3ff;
+            padding: 10px 17px;
+            border-radius: 25px;
+            font-size: 13px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: #191f35;
+            border: 1px solid #29314d;
+            border-radius: 15px;
+            padding: 23px;
+        }
+
+        .summary-card p {
+            color: #9099b5;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .summary-card h2 {
+            font-size: 29px;
+        }
+
+        .notification-panel {
+            background: #191f35;
+            border: 1px solid #29314d;
+            border-radius: 16px;
+            padding: 25px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .panel-header h2 {
+            font-size: 21px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.85;
+            transform: translateY(-1px);
+        }
+
+        .read-all {
+            background: #392e63;
+            color: #c8baff;
+        }
+
+        .delete-all {
+            background: #4a2635;
+            color: #ff9aaa;
+        }
+
+        .notification {
+            display: flex;
+            align-items: flex-start;
+            gap: 17px;
+            padding: 20px;
+            border: 1px solid #2b3450;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            background: #151b30;
+        }
+
+        .notification.unread {
+            border-left: 4px solid #9b87ff;
+            background: #1d203c;
+        }
+
+        .notification-icon {
+            width: 43px;
+            height: 43px;
+            min-width: 43px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #302750;
+            font-size: 21px;
+        }
+
+        .notification-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notification-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .notification-message {
+            color: #a6aec5;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .notification-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            color: #78839f;
+            font-size: 12px;
+        }
+
+        .type-label {
+            background: #30294b;
+            color: #bdaeff;
+            padding: 5px 9px;
+            border-radius: 20px;
+        }
+
+        .unread-label {
+            color: #b9a6ff;
+        }
+
+        .notification-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .mark-btn {
+            background: #292d50;
+            color: #b8baff;
+        }
+
+        .delete-btn {
+            background: #482834;
+            color: #ff9cae;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 65px 15px;
+            color: #8992af;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h3 {
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        @media(max-width: 900px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main {
+                margin-left: 200px;
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 650px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 20px;
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .notification {
+                flex-wrap: wrap;
+            }
+
+            .notification-actions {
+                flex-direction: row;
+                width: 100%;
+                margin-left: 60px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="logo">FinTrack</div>
+
+        <div class="nav-title">Main Menu</div>
+
+        <a href="/dashboard" class="nav-link">Dashboard</a>
+        <a href="/income" class="nav-link">Income</a>
+        <a href="/expenses" class="nav-link">Expenses</a>
+        <a href="/accounts" class="nav-link">Accounts</a>
+        <a href="/transfers" class="nav-link">Transfers</a>
+        <a href="/budgets" class="nav-link">Budgets</a>
+        <a href="/savings-goals" class="nav-link">Savings Goals</a>
+
+        <div class="nav-title">Management</div>
+
+        <a href="/transactions" class="nav-link">Transaction History</a>
+        <a href="/recurring" class="nav-link">Recurring Transactions</a>
+        <a href="/reports" class="nav-link">Reports</a>
+
+        <a href="/notifications" class="nav-link active">
+            Notifications
+        </a>
+
+        <a href="/settings" class="nav-link">Settings</a>
+
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+
+            <div>
+                <h1>Notification Centre</h1>
+                <p>Stay updated with your financial activities.</p>
+            </div>
+
+            <div class="count-badge">
+                <span th:text="${unreadCount}">0</span>
+                Unread Notifications
+            </div>
+
+        </div>
+
+        <section class="summary-grid">
+
+            <div class="summary-card">
+                <p>Total Notifications</p>
+                <h2 th:text="${#lists.size(notifications)}">0</h2>
+            </div>
+
+            <div class="summary-card">
+                <p>Unread Notifications</p>
+                <h2 th:text="${unreadCount}">0</h2>
+            </div>
+
+            <div class="summary-card">
+                <p>Read Notifications</p>
+                <h2 th:text="${#lists.size(notifications) - unreadCount}">
+                    0
+                </h2>
+            </div>
+
+        </section>
+
+        <section class="notification-panel">
+
+            <div class="panel-header">
+
+                <h2>All Notifications</h2>
+
+                <div class="actions">
+
+                    <form th:action="@{/notifications/read-all}"
+                          method="post"
+                          th:if="${unreadCount > 0}">
+
+                        <button type="submit" class="read-all">
+                            Mark All as Read
+                        </button>
+
+                    </form>
+
+                    <form th:action="@{/notifications/delete-all}"
+                          method="post"
+                          th:if="${not #lists.isEmpty(notifications)}"
+                          onsubmit="return confirm('Delete all your notifications?');">
+
+                        <button type="submit" class="delete-all">
+                            Delete All
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <div th:if="${#lists.isEmpty(notifications)}"
+                 class="empty-state">
+
+                <div class="empty-icon">🔔</div>
+
+                <h3>No Notifications Yet</h3>
+
+                <p>Your financial alerts and reminders will appear here.</p>
+
+            </div>
+
+            <div th:each="notification : ${notifications}"
+                 class="notification"
+                 th:classappend="${!notification.read} ? ' unread' : ''">
+
+                <div class="notification-icon">
+
+                    <span th:if="${notification.notificationType == 'BUDGET'}">
+                        💰
+                    </span>
+
+                    <span th:if="${notification.notificationType == 'BILL'}">
+                        📅
+                    </span>
+
+                    <span th:if="${notification.notificationType == 'SAVINGS'}">
+                        🎯
+                    </span>
+
+                    <span th:if="${notification.notificationType != 'BUDGET'
+                                  and notification.notificationType != 'BILL'
+                                  and notification.notificationType != 'SAVINGS'}">
+                        🔔
+                    </span>
+
+                </div>
+
+                <div class="notification-content">
+
+                    <div class="notification-title"
+                         th:text="${notification.title}">
+                        Notification title
+                    </div>
+
+                    <div class="notification-message"
+                         th:text="${notification.message}">
+                        Notification message
+                    </div>
+
+                    <div class="notification-meta">
+
+                        <span class="type-label"
+                              th:text="${notification.notificationType}">
+                            GENERAL
+                        </span>
+
+                        <!-- Explicit English AM/PM formatting -->
+                        <span th:if="${notification.createdAt != null}"
+                              th:text="${#temporals.format(notification.createdAt, 'dd MMM yyyy, hh:mm:ss a', T(java.util.Locale).ENGLISH)}">
+                            Date
+                        </span>
+
+                        <span th:if="${!notification.read}"
+                              class="unread-label">
+                            ● Unread
+                        </span>
+
+                        <span th:if="${notification.read}">
+                            ✓ Read
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="notification-actions">
+
+                    <form th:if="${!notification.read}"
+                          th:action="@{/notifications/read/{id}(id=${notification.notificationId})}"
+                          method="post">
+
+                        <button type="submit" class="mark-btn">
+                            Mark Read
+                        </button>
+
+                    </form>
+
+                    <form th:action="@{/notifications/delete/{id}(id=${notification.notificationId})}"
+                          method="post"
+                          onsubmit="return confirm('Delete this notification?');">
+
+                        <button type="submit" class="delete-btn">
+                            Delete
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

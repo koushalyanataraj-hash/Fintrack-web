@@ -1,0 +1,682 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reports & Analytics | FinTrack</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #14192d;
+            color: #ffffff;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: #0f1323;
+            padding: 25px 15px;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            color: #a18aff;
+            font-size: 25px;
+            font-weight: bold;
+            margin: 10px 12px 35px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 13px 15px;
+            margin-bottom: 7px;
+            text-decoration: none;
+            color: #c5c9da;
+            border-radius: 9px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #302956;
+            color: white;
+        }
+
+        .main {
+            flex: 1;
+            padding: 30px;
+            min-width: 0;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .topbar h1 {
+            font-size: 28px;
+        }
+
+        .username {
+            color: #b7a5ff;
+        }
+
+        .filter {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #232a44;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        input, select {
+            background: #14192d;
+            color: white;
+            border: 1px solid #414966;
+            border-radius: 7px;
+            padding: 11px;
+            outline: none;
+        }
+
+        button, .btn {
+            background: #8264ff;
+            color: white;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+        }
+
+        button:hover, .btn:hover {
+            background: #6d4ce8;
+        }
+
+        .export {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: #232a44;
+            padding: 22px;
+            border-radius: 13px;
+            border: 1px solid #343d5c;
+        }
+
+        .card h3 {
+            font-size: 14px;
+            color: #b8bfd4;
+            margin-bottom: 15px;
+            font-weight: normal;
+        }
+
+        .card h2 {
+            font-size: 25px;
+            color: #ffffff;
+            overflow-wrap: anywhere;
+        }
+
+        .income {
+            color: #4ade80 !important;
+        }
+
+        .expense {
+            color: #fb7185 !important;
+        }
+
+        .savings {
+            color: #a78bfa !important;
+        }
+
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 17px;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .chart-card {
+            background: #232a44;
+            padding: 22px;
+            border-radius: 13px;
+            min-width: 0;
+        }
+
+        .chart-card h3 {
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            height: 280px;
+            position: relative;
+        }
+
+        .table-container {
+            background: #232a44;
+            padding: 22px;
+            border-radius: 13px;
+            overflow-x: auto;
+            margin-bottom: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #414966;
+        }
+
+        th {
+            color: #b7a5ff;
+            font-size: 14px;
+        }
+
+        td {
+            color: #e0e4f2;
+        }
+
+        .positive {
+            color: #4ade80 !important;
+        }
+
+        .negative {
+            color: #fb7185 !important;
+        }
+
+        .empty {
+            text-align: center;
+            color: #aab2c8;
+            padding: 25px;
+        }
+
+        @media(max-width: 850px) {
+            .charts {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                width: 190px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .sidebar a {
+                display: inline-block;
+                margin: 3px;
+            }
+
+            .main {
+                padding: 18px;
+            }
+
+            .topbar h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">FinTrack</div>
+
+        <a href="/dashboard">Dashboard</a>
+        <a href="/income">Income</a>
+        <a href="/expenses">Expenses</a>
+        <a href="/accounts">Accounts</a>
+        <a href="/transfers">Transfers</a>
+        <a href="/budgets">Budgets</a>
+        <a href="/savings-goals">Savings Goals</a>
+        <a href="/transactions">Transaction History</a>
+        <a href="/reports" class="active">Reports & Analytics</a>
+        <a href="/settings">Settings</a>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <div class="topbar">
+
+            <div>
+                <h1>Reports & Analytics</h1>
+
+                <p style="color:#aab2c8; margin-top:8px;">
+                    Analyze your financial performance.
+                </p>
+            </div>
+
+            <div class="username">
+                Welcome,
+                <span th:text="${username}">User</span>
+            </div>
+
+        </div>
+
+        <!-- Month and Year Filter -->
+        <form class="filter" method="get" action="/reports">
+
+            <label for="month">Month</label>
+
+            <select name="month" id="month">
+
+                <option th:each="m : ${#numbers.sequence(1,12)}"
+                        th:value="${m}"
+                        th:selected="${m == selectedMonth}"
+                        th:text="${m}">
+                </option>
+
+            </select>
+
+            <label for="year">Year</label>
+
+            <input type="number"
+                   name="year"
+                   id="year"
+                   min="2000"
+                   max="2100"
+                   th:value="${selectedYear}"
+                   required>
+
+            <button type="submit">Generate Report</button>
+
+        </form>
+
+        <!-- Export Buttons -->
+        <div class="export" style="margin-bottom:25px;">
+
+            <a class="btn"
+               th:href="@{/reports/export/csv(month=${selectedMonth},year=${selectedYear})}">
+                Download CSV
+            </a>
+
+            <a class="btn"
+               th:href="@{/reports/export/pdf(month=${selectedMonth},year=${selectedYear})}">
+                Download PDF
+            </a>
+
+        </div>
+
+        <!-- Financial Summary -->
+        <div class="cards">
+
+            <div class="card">
+
+                <h3>Total Income</h3>
+
+                <h2 class="income">
+                    ₹<span th:text="${totalIncome}">0</span>
+                </h2>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Total Expenses</h3>
+
+                <h2 class="expense">
+                    ₹<span th:text="${totalExpenses}">0</span>
+                </h2>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Net Savings</h3>
+
+                <h2 class="savings">
+                    ₹<span th:text="${totalSavings}">0</span>
+                </h2>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Selected Month</h3>
+
+                <h2 th:text="${monthName}">Month</h2>
+
+            </div>
+
+        </div>
+
+        <!-- Monthly Comparison -->
+        <h2 class="section-title">Monthly Comparison</h2>
+
+        <div class="cards">
+
+            <div class="card">
+
+                <h3>Previous Month Income</h3>
+
+                <h2>
+                    ₹<span th:text="${previousIncome}">0</span>
+                </h2>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Income Change</h3>
+
+                <h2 th:class="${incomeChange >= 0 ? 'positive' : 'negative'}">
+                    <span th:text="${incomeChange}">0</span>%
+                </h2>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Previous Month Expenses</h3>
+
+                <h2>
+                    ₹<span th:text="${previousExpenses}">0</span>
+                </h2>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Expense Change</h3>
+
+                <h2 th:class="${expenseChange <= 0 ? 'positive' : 'negative'}">
+                    <span th:text="${expenseChange}">0</span>%
+                </h2>
+
+            </div>
+
+        </div>
+
+        <!-- Financial Analytics -->
+        <h2 class="section-title">Financial Analytics</h2>
+
+        <div class="charts">
+
+            <!-- Income vs Expenses -->
+            <div class="chart-card">
+
+                <h3>Income vs Expenses</h3>
+
+                <div class="chart-container">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+
+            </div>
+
+            <!-- Expense Distribution -->
+            <div class="chart-card">
+
+                <h3>Expense Distribution</h3>
+
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Expense Category Breakdown -->
+        <div class="table-container">
+
+            <h2 class="section-title">
+                Expense Category Breakdown
+            </h2>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Total Expenses</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="category : ${categories}">
+
+                        <td th:text="${category.category}">
+                            Food
+                        </td>
+
+                        <td>
+                            ₹<span th:text="${category.amount}">0</span>
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(categories)}">
+
+                        <td colspan="2" class="empty">
+                            No expense records found for this month.
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- Chart.js -->
+<script th:inline="javascript">
+
+    // Data received from ReportsService.java
+
+    const monthlyLabels = /*[[${monthlyLabels}]]*/ [];
+
+    const monthlyIncome = /*[[${monthlyIncome}]]*/ [];
+
+    const monthlyExpenses = /*[[${monthlyExpenses}]]*/ [];
+
+    const categoryLabels = /*[[${categoryLabels}]]*/ [];
+
+    const categoryAmounts = /*[[${categoryAmounts}]]*/ [];
+
+
+    // Monthly Income vs Expenses Chart
+
+    const monthlyCanvas = document.getElementById('monthlyChart');
+
+    new Chart(monthlyCanvas, {
+
+        type: 'bar',
+
+        data: {
+
+            labels: monthlyLabels,
+
+            datasets: [
+
+                {
+                    label: 'Income',
+                    data: monthlyIncome,
+                    backgroundColor: '#4ade80',
+                    borderRadius: 6
+                },
+
+                {
+                    label: 'Expenses',
+                    data: monthlyExpenses,
+                    backgroundColor: '#fb7185',
+                    borderRadius: 6
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+                    labels: {
+                        color: '#ffffff'
+                    }
+                }
+
+            },
+
+            scales: {
+
+                x: {
+                    ticks: {
+                        color: '#ffffff'
+                    },
+                    grid: {
+                        color: '#414966'
+                    }
+                },
+
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: '#ffffff'
+                    },
+                    grid: {
+                        color: '#414966'
+                    }
+                }
+
+            }
+
+        }
+
+    });
+
+
+    // Expense Distribution Chart
+
+    const categoryCanvas = document.getElementById('categoryChart');
+
+    new Chart(categoryCanvas, {
+
+        type: 'doughnut',
+
+        data: {
+
+            labels: categoryLabels,
+
+            datasets: [
+
+                {
+                    label: 'Expenses',
+                    data: categoryAmounts,
+
+                    backgroundColor: [
+                        '#8264ff',
+                        '#4ade80',
+                        '#fb7185',
+                        '#facc15',
+                        '#38bdf8',
+                        '#c084fc',
+                        '#fb923c',
+                        '#2dd4bf',
+                        '#f472b6',
+                        '#a3e635'
+                    ],
+
+                    borderWidth: 1
+
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+
+                    position: 'bottom',
+
+                    labels: {
+                        color: '#ffffff'
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

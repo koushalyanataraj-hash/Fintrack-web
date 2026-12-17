@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Savings Goals | FinTrack</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #14192d;
+            color: #ffffff;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            color: #a18aff;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            background: #292f4d;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+        }
+
+        .card {
+            background: #232a45;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            color: #b6a5ff;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #c9cde0;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #454d70;
+            border-radius: 8px;
+            background: #171d33;
+            color: white;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #8264ff;
+        }
+
+        button {
+            border: none;
+            padding: 11px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .add-btn {
+            background: #8264ff;
+            color: white;
+            margin-top: 20px;
+        }
+
+        .update-btn {
+            background: #287bca;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #d94b5b;
+            color: white;
+        }
+
+        .goal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .goal-card {
+            background: #232a45;
+            border: 1px solid #343d60;
+            padding: 22px;
+            border-radius: 13px;
+        }
+
+        .goal-card h3 {
+            color: #ffffff;
+            margin-bottom: 15px;
+        }
+
+        .amounts {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 12px 0;
+            color: #c9cde0;
+            font-size: 14px;
+        }
+
+        .progress-bg {
+            width: 100%;
+            height: 12px;
+            background: #11172a;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #8264ff, #b18cff);
+            border-radius: 20px;
+        }
+
+        .progress-text {
+            color: #b6a5ff;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .remaining {
+            color: #75d6a0;
+            margin-bottom: 18px;
+        }
+
+        .update-form {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .update-form input {
+            min-width: 0;
+        }
+
+        .delete-form {
+            text-align: right;
+        }
+
+        .date {
+            color: #aab0c9;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .success {
+            background: #174d3b;
+            color: #9cf0c1;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .error {
+            background: #5b2630;
+            color: #ffb6c0;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .empty {
+            color: #aab0c9;
+            text-align: center;
+            padding: 30px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .update-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🎯 Savings Goals</h1>
+        <a href="/dashboard" class="back-btn">← Dashboard</a>
+    </div>
+
+    <div th:if="${success}" class="success" th:text="${success}"></div>
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+
+    <!-- Add Goal -->
+    <div class="card">
+        <h2>Create New Savings Goal</h2>
+
+        <form action="/savings-goals/add" method="post">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Goal Name</label>
+                    <input type="text" name="goalName"
+                           maxlength="100" placeholder="Example: New Laptop"
+                           required>
+                </div>
+
+                <div>
+                    <label>Target Amount (₹)</label>
+                    <input type="number" name="targetAmount"
+                           min="0.01" max="99999999.99"
+                           step="0.01" placeholder="50000" required>
+                </div>
+
+                <div>
+                    <label>Already Saved (₹)</label>
+                    <input type="number" name="savedAmount"
+                           min="0" max="99999999.99"
+                           step="0.01" value="0">
+                </div>
+
+                <div>
+                    <label>Target Date (Optional)</label>
+                    <input type="date" name="targetDate"
+                           th:min="${today}">
+                </div>
+
+            </div>
+
+            <button type="submit" class="add-btn">
+                + Add Savings Goal
+            </button>
+
+        </form>
+    </div>
+
+    <!-- Goals List -->
+    <div class="card">
+        <h2>Your Savings Goals</h2>
+
+        <div th:if="${#lists.isEmpty(goals)}" class="empty">
+            No savings goals yet. Create your first goal above!
+        </div>
+
+        <div class="goal-grid">
+
+            <div class="goal-card" th:each="goal : ${goals}">
+
+                <h3 th:text="${goal.goalName}"></h3>
+
+                <p class="date">
+                    Target date:
+                    <span th:if="${goal.targetDate != null}"
+                          th:text="${goal.targetDate}"></span>
+                    <span th:if="${goal.targetDate == null}">
+                        Not specified
+                    </span>
+                </p>
+
+                <div class="amounts">
+                    <span>Saved</span>
+                    <strong th:text="'₹' + ${#numbers.formatDecimal(goal.savedAmount, 1, 2)}"></strong>
+                </div>
+
+                <div class="amounts">
+                    <span>Target</span>
+                    <strong th:text="'₹' + ${#numbers.formatDecimal(goal.targetAmount, 1, 2)}"></strong>
+                </div>
+
+                <div class="progress-bg">
+                    <div class="progress-fill"
+                         th:style="'width:' + ${goal.progressPercentage > 100 ? 100 : goal.progressPercentage} + '%'">
+                    </div>
+                </div>
+
+                <p class="progress-text">
+                    <strong th:text="${#numbers.formatDecimal(goal.progressPercentage, 1, 2)} + '%'"></strong>
+                    completed
+                </p>
+
+                <p class="remaining">
+                    Remaining:
+                    <strong th:text="'₹' + ${#numbers.formatDecimal(goal.remainingAmount, 1, 2)}"></strong>
+                </p>
+
+                <form action="/savings-goals/update"
+                      method="post" class="update-form">
+
+                    <input type="hidden" name="goalId"
+                           th:value="${goal.goalId}">
+
+                    <input type="number" name="savedAmount"
+                           min="0" max="99999999.99"
+                           step="0.01"
+                           th:value="${goal.savedAmount}"
+                           placeholder="Update saved amount" required>
+
+                    <button type="submit" class="update-btn">
+                        Update
+                    </button>
+
+                </form>
+
+                <form action="/savings-goals/delete"
+                      method="post" class="delete-form"
+                      onsubmit="return confirm('Delete this savings goal?');">
+
+                    <input type="hidden" name="goalId"
+                           th:value="${goal.goalId}">
+
+                    <button type="submit" class="delete-btn">
+                        Delete Goal
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1616 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTrack - Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #14192d;
+            color: white;
+        }
+
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #0f1323;
+            padding: 30px 20px;
+            overflow-y: auto;
+        }
+
+        .logo {
+            color: #8264ff;
+            font-size: 27px;
+            font-weight: bold;
+            margin-bottom: 35px;
+        }
+
+        .menu a {
+            display: block;
+            color: #c5c8d6;
+            text-decoration: none;
+            padding: 14px;
+            margin: 7px 0;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #292447;
+            color: white;
+        }
+
+        .main {
+            margin-left: 240px;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 35px;
+        }
+
+        .welcome {
+            color: #aaaec2;
+            margin-top: 8px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .profile {
+            background: #232a44;
+            padding: 12px 18px;
+            border-radius: 10px;
+        }
+
+        .notification-link {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: #232a44;
+            border: 1px solid #414966;
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .notification-link:hover {
+            background: #343d60;
+            border-color: #8264ff;
+        }
+
+        .notification-icon {
+            font-size: 19px;
+        }
+
+        .notification-badge {
+            background: #ff6b81;
+            color: white;
+            min-width: 22px;
+            height: 22px;
+            padding: 2px 6px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .filter-form {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-form label {
+            color: #aaaec2;
+            font-size: 14px;
+        }
+
+        .filter-form select {
+            padding: 12px 15px;
+            background: #232a44;
+            color: white;
+            border: 1px solid #414966;
+            border-radius: 8px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .filter-form select:focus {
+            border-color: #8264ff;
+        }
+
+        .filter-form option {
+            background: #232a44;
+            color: white;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: #232a44;
+            padding: 25px;
+            border-radius: 14px;
+            border: 1px solid #343b59;
+        }
+
+        .card p {
+            color: #aaaec2;
+            margin-bottom: 18px;
+        }
+
+        .card h2 {
+            font-size: 25px;
+            color: #a18aff;
+            overflow-wrap: anywhere;
+        }
+
+        .section {
+            margin-top: 30px;
+            background: #232a44;
+            padding: 25px;
+            border-radius: 14px;
+            border: 1px solid #343b59;
+        }
+
+        .section > p {
+            color: #aaaec2;
+            line-height: 1.7;
+            margin-top: 10px;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-top: 22px;
+        }
+
+        .action-card {
+            display: block;
+            padding: 22px;
+            background: #2b3351;
+            border: 1px solid #414966;
+            border-radius: 12px;
+            text-decoration: none;
+            color: white;
+            transition: 0.3s;
+        }
+
+        .action-card:hover {
+            transform: translateY(-4px);
+            background: #343d60;
+            border-color: #8264ff;
+        }
+
+        .action-icon {
+            font-size: 28px;
+            margin-bottom: 14px;
+        }
+
+        .action-card h3 {
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+
+        .action-card p {
+            color: #aaaec2;
+            font-size: 13px;
+        }
+
+        .health-score-container {
+            display: flex;
+            align-items: center;
+            gap: 35px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .health-score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            background: conic-gradient(
+                #36d6a0 calc(var(--score) * 1%),
+                #414966 0
+            );
+            position: relative;
+        }
+
+        .health-score-circle::before {
+            content: "";
+            position: absolute;
+            width: 125px;
+            height: 125px;
+            border-radius: 50%;
+            background: #232a44;
+        }
+
+        .health-score-value {
+            position: relative;
+            z-index: 1;
+            font-size: 30px;
+            font-weight: bold;
+            color: #36d6a0;
+        }
+
+        .health-score-total {
+            position: relative;
+            z-index: 1;
+            color: #aaaec2;
+            font-size: 13px;
+        }
+
+        .health-details {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .health-details h3 {
+            color: #36d6a0;
+            margin-bottom: 10px;
+        }
+
+        .health-details p {
+            color: #aaaec2;
+            line-height: 1.7;
+        }
+
+        .health-progress,
+        .budget-progress,
+        .savings-progress {
+            width: 100%;
+            height: 12px;
+            background: #414966;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .health-progress {
+            margin-top: 18px;
+        }
+
+        .health-progress-fill,
+        .budget-progress-fill,
+        .overall-savings-fill,
+        .savings-progress-fill {
+            height: 100%;
+            max-width: 100%;
+            background: linear-gradient(90deg, #8264ff, #36d6a0);
+            border-radius: 20px;
+            transition: width 0.5s ease;
+        }
+
+        .health-note,
+        .budget-note,
+        .savings-note {
+            font-size: 12px;
+            color: #aaaec2;
+            margin-top: 15px;
+        }
+
+        .budget-summary,
+        .savings-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-top: 22px;
+        }
+
+        .budget-summary-card,
+        .savings-summary-card {
+            background: #2b3351;
+            border: 1px solid #414966;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .budget-summary-card p,
+        .savings-summary-card p {
+            color: #aaaec2;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .budget-summary-card h3,
+        .savings-summary-card h3 {
+            font-size: 22px;
+            overflow-wrap: anywhere;
+        }
+
+        .budget-total { color: #a18aff; }
+        .budget-spent { color: #ff9f40; }
+        .budget-remaining { color: #36d6a0; }
+        .budget-utilization { color: #36a2eb; }
+
+        .budget-category-list,
+        .savings-goal-list {
+            margin-top: 28px;
+        }
+
+        .budget-category {
+            margin-bottom: 25px;
+        }
+
+        .budget-category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .budget-category-header h3 {
+            font-size: 15px;
+        }
+
+        .budget-category-header span,
+        .budget-category-footer {
+            font-size: 13px;
+            color: #aaaec2;
+        }
+
+        .budget-category-footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 9px;
+        }
+
+        .budget-empty,
+        .savings-empty {
+            text-align: center;
+            padding: 30px;
+            background: #2b3351;
+            border-radius: 10px;
+            margin-top: 22px;
+        }
+
+        .budget-empty p,
+        .savings-empty p {
+            margin: 8px 0;
+        }
+
+        .budget-empty a,
+        .savings-empty a {
+            display: inline-block;
+            margin-top: 15px;
+            color: #a18aff;
+            text-decoration: none;
+        }
+
+        .savings-purple { color: #a18aff; }
+        .savings-green { color: #36d6a0; }
+        .savings-orange { color: #ff9f40; }
+        .savings-blue { color: #36a2eb; }
+
+        .overall-savings {
+            margin-top: 28px;
+            padding: 22px;
+            background: #2b3351;
+            border: 1px solid #414966;
+            border-radius: 12px;
+        }
+
+        .overall-savings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .overall-savings-header span {
+            color: #36d6a0;
+            font-weight: bold;
+        }
+
+        .savings-goal-list > h3 {
+            margin-bottom: 18px;
+        }
+
+        .savings-goal-card {
+            background: #2b3351;
+            border: 1px solid #414966;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+
+        .savings-goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .goal-status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .goal-completed {
+            background: rgba(54, 214, 160, 0.15);
+            color: #36d6a0;
+        }
+
+        .goal-progressing {
+            background: rgba(161, 138, 255, 0.15);
+            color: #a18aff;
+        }
+
+        .savings-goal-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .savings-goal-detail p {
+            color: #aaaec2;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .savings-goal-detail h4 {
+            color: white;
+            font-size: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .goal-progress-label {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 9px;
+            font-size: 13px;
+            color: #aaaec2;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 350px;
+            margin-top: 25px;
+        }
+
+        .chart-container canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .chart-note,
+        .empty-message {
+            color: #aaaec2;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 22px;
+        }
+
+        .transaction-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .transaction-table th {
+            text-align: left;
+            padding: 15px;
+            color: #aaaec2;
+            font-size: 13px;
+            border-bottom: 1px solid #414966;
+        }
+
+        .transaction-table td {
+            padding: 16px 15px;
+            border-bottom: 1px solid #343b59;
+            color: #e5e7f0;
+            font-size: 14px;
+        }
+
+        .transaction-table tbody tr:hover {
+            background: #2b3351;
+        }
+
+        .type {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .income-type {
+            background: rgba(54, 214, 160, 0.15);
+            color: #36d6a0;
+        }
+
+        .expense-type {
+            background: rgba(255, 107, 129, 0.15);
+            color: #ff6b81;
+        }
+
+        .income-amount {
+            color: #36d6a0 !important;
+            font-weight: bold;
+        }
+
+        .expense-amount {
+            color: #ff6b81 !important;
+            font-weight: bold;
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .menu {
+                display: flex;
+                flex-wrap: wrap;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .topbar-right {
+                width: 100%;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .chart-container {
+                height: 280px;
+            }
+
+            .section {
+                padding: 18px;
+            }
+
+            .budget-category-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="logo">FinTrack</div>
+
+    <nav class="menu">
+        <a href="/dashboard" class="active">Dashboard</a>
+        <a href="/income">Income</a>
+        <a href="/expenses">Expenses</a>
+        <a href="/accounts">Accounts</a>
+        <a href="/transfers">Transfers</a>
+        <a href="/budgets">Budgets</a>
+        <a href="/savings-goals">Savings Goals</a>
+        <a href="/transactions">Transaction History</a>
+        <a href="/recurring">Recurring Transactions</a>
+        <a href="/recurring-history">Recurring Transaction History</a>
+        <a href="/reports">Reports</a>
+        <a href="/notifications">Notifications</a>
+        <a href="/backup">Backup &amp; Restore</a>
+        <a href="/settings">Settings</a>
+    </nav>
+
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+
+        <div>
+            <h1>Dashboard</h1>
+            <p class="welcome">
+                Welcome back,
+                <span th:text="${username}">User</span>!
+            </p>
+        </div>
+
+        <div class="topbar-right">
+
+            <form action="/dashboard"
+                  method="get"
+                  class="filter-form">
+
+                <label for="period">Date Range:</label>
+
+                <select id="period"
+                        name="period"
+                        onchange="this.form.submit()">
+
+                    <option value="all"
+                            th:selected="${selectedPeriod == 'all'}">
+                        All Time
+                    </option>
+
+                    <option value="month"
+                            th:selected="${selectedPeriod == 'month'}">
+                        This Month
+                    </option>
+
+                    <option value="sixMonths"
+                            th:selected="${selectedPeriod == 'sixMonths'}">
+                        Last 6 Months
+                    </option>
+
+                    <option value="year"
+                            th:selected="${selectedPeriod == 'year'}">
+                        This Year
+                    </option>
+
+                </select>
+
+            </form>
+
+            <a href="/notifications" class="notification-link">
+                <span class="notification-icon">🔔</span>
+                <span>Notifications</span>
+                <span class="notification-badge"
+                      th:if="${unreadCount > 0}"
+                      th:text="${unreadCount}">0</span>
+            </a>
+
+            <div class="profile">Personal Finance</div>
+
+        </div>
+
+    </div>
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="cards">
+
+        <div class="card">
+            <p>Total Balance</p>
+            <h2>
+                ₹
+                <span th:text="${#numbers.formatDecimal(dashboard.total_balance, 1, 2)}">0.00</span>
+            </h2>
+        </div>
+
+        <div class="card">
+            <p th:text="|Income (${dashboard.periodLabel})|">Income</p>
+            <h2>
+                ₹
+                <span th:text="${#numbers.formatDecimal(dashboard.monthly_income, 1, 2)}">0.00</span>
+            </h2>
+        </div>
+
+        <div class="card">
+            <p th:text="|Expenses (${dashboard.periodLabel})|">Expenses</p>
+            <h2>
+                ₹
+                <span th:text="${#numbers.formatDecimal(dashboard.monthly_expenses, 1, 2)}">0.00</span>
+            </h2>
+        </div>
+
+        <div class="card">
+            <p>Total Transactions</p>
+            <h2 th:text="${dashboard.total_transactions}">0</h2>
+        </div>
+
+    </div>
+
+    <!-- WELCOME -->
+
+    <section class="section">
+        <h2>Welcome to FinTrack</h2>
+        <p>
+            Manage your income, expenses, budgets and savings goals
+            in one place. Track your financial activities and make
+            better financial decisions.
+        </p>
+    </section>
+
+    <!-- QUICK ACTIONS -->
+
+    <section class="section">
+        <h2>Quick Actions</h2>
+        <p>Quickly access your frequently used features.</p>
+
+        <div class="quick-actions">
+
+            <a href="/income" class="action-card">
+                <div class="action-icon">💰</div>
+                <h3>Add Income</h3>
+                <p>Record your new income.</p>
+            </a>
+
+            <a href="/expenses" class="action-card">
+                <div class="action-icon">🛒</div>
+                <h3>Add Expense</h3>
+                <p>Record your daily expenses.</p>
+            </a>
+
+            <a href="/transfers" class="action-card">
+                <div class="action-icon">↔️</div>
+                <h3>Transfer Money</h3>
+                <p>Move money between accounts.</p>
+            </a>
+
+            <a href="/reports" class="action-card">
+                <div class="action-icon">📊</div>
+                <h3>View Reports</h3>
+                <p>Analyze your financial reports.</p>
+            </a>
+
+        </div>
+    </section>
+
+    <!-- FINANCIAL HEALTH -->
+
+    <section class="section">
+
+        <h2>Financial Health Score</h2>
+
+        <p>
+            An overview calculated from your recorded income
+            and expenses for the selected date range.
+        </p>
+
+        <div class="health-score-container">
+
+            <div class="health-score-circle"
+                 th:style="|--score:${dashboard.financialHealthScore}|">
+
+                <span class="health-score-value"
+                      th:text="${dashboard.financialHealthScore}">0</span>
+
+                <span class="health-score-total">out of 100</span>
+
+            </div>
+
+            <div class="health-details">
+
+                <h3 th:text="${dashboard.financialHealthLabel}">
+                    Financial overview
+                </h3>
+
+                <p>
+                    This score is based on the relationship between
+                    your recorded income and expenses for the
+                    selected date range.
+                </p>
+
+                <div class="health-progress">
+                    <div class="health-progress-fill"
+                         th:style="|width:${dashboard.financialHealthScore}%|">
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <p class="health-note">
+            Note: This is an illustrative application score,
+            not a formal financial assessment.
+        </p>
+
+    </section>
+
+    <!-- BUDGET OVERVIEW -->
+
+    <section class="section">
+
+        <h2>Budget Overview</h2>
+
+        <p>
+            Track your current month's budget, recorded spending
+            and remaining amounts across your budget categories.
+        </p>
+
+        <div class="budget-summary">
+
+            <div class="budget-summary-card">
+                <p>Total Monthly Budget</p>
+                <h3 class="budget-total">
+                    ₹
+                    <span th:text="${#numbers.formatDecimal(dashboard.totalBudget, 1, 2)}">0.00</span>
+                </h3>
+            </div>
+
+            <div class="budget-summary-card">
+                <p>Total Amount Spent</p>
+                <h3 class="budget-spent">
+                    ₹
+                    <span th:text="${#numbers.formatDecimal(dashboard.totalBudgetSpent, 1, 2)}">0.00</span>
+                </h3>
+            </div>
+
+            <div class="budget-summary-card">
+                <p>Remaining Budget</p>
+                <h3 class="budget-remaining">
+                    ₹
+                    <span th:text="${#numbers.formatDecimal(dashboard.remainingBudget, 1, 2)}">0.00</span>
+                </h3>
+            </div>
+
+            <div class="budget-summary-card">
+                <p>Budget Utilization</p>
+                <h3 class="budget-utilization">
+                    <span th:text="${#numbers.formatDecimal(dashboard.budgetUtilization, 1, 2)}">0.00</span>%
+                </h3>
+            </div>
+
+        </div>
+
+        <div class="budget-category-list">
+
+            <h3>Category-wise Budget Usage</h3>
+
+            <div th:each="budget : ${dashboard.budgetCategories}"
+                 class="budget-category">
+
+                <div class="budget-category-header">
+                    <h3 th:text="${budget.category}">Category</h3>
+
+                    <span>
+                        ₹
+                        <span th:text="${#numbers.formatDecimal(budget.spent, 1, 2)}">0.00</span>
+                        spent /
+                        ₹
+                        <span th:text="${#numbers.formatDecimal(budget.budget_amount, 1, 2)}">0.00</span>
+                    </span>
+                </div>
+
+                <div class="budget-progress">
+                    <div class="budget-progress-fill"
+                         th:style="|width:${budget.utilization > 100 ? 100 : (budget.utilization < 0 ? 0 : budget.utilization)}%|">
+                    </div>
+                </div>
+
+                <div class="budget-category-footer">
+                    <span>
+                        Remaining: ₹
+                        <span th:text="${#numbers.formatDecimal(budget.remaining, 1, 2)}">0.00</span>
+                    </span>
+
+                    <span>
+                        <span th:text="${#numbers.formatDecimal(budget.utilization, 1, 2)}">0.00</span>% used
+                    </span>
+                </div>
+
+            </div>
+
+            <div th:if="${#lists.isEmpty(dashboard.budgetCategories)}"
+                 class="budget-empty">
+
+                <p>No budget entries found for the current month.</p>
+                <p>Add a budget to start tracking your category-wise spending.</p>
+                <a href="/budgets">Go to Budgets →</a>
+
+            </div>
+
+        </div>
+
+        <p class="budget-note">
+            Budget overview is based on the current month's budget entries
+            and recorded expenses. Utilization may exceed 100% when spending
+            is higher than the allocated budget.
+        </p>
+
+    </section>
+
+    <!-- MONTHLY SAVINGS TREND -->
+
+    <section class="section">
+
+        <h2>Monthly Savings Trend</h2>
+
+        <p th:text="|Compare your income, expenses and savings: ${dashboard.periodLabel}.|">
+            Compare your income, expenses and savings.
+        </p>
+
+        <div class="chart-container" id="savingsChartContainer">
+            <canvas id="savingsChart"></canvas>
+        </div>
+
+        <p class="chart-note">
+            Monthly savings = Total Income - Total Expenses.
+        </p>
+
+    </section>
+
+    <!-- EXPENSE CATEGORY BREAKDOWN -->
+
+    <section class="section">
+
+        <h2>Expense Category Breakdown</h2>
+
+        <p th:text="|See how your expenses are distributed across categories: ${dashboard.periodLabel}.|">
+            See how your expenses are distributed across different categories.
+        </p>
+
+        <div class="chart-container" id="expenseChartContainer">
+            <canvas id="expenseCategoryChart"></canvas>
+        </div>
+
+        <p class="chart-note">
+            This chart displays actual recorded expenses grouped
+            by category from your database.
+        </p>
+
+    </section>
+
+    <!-- SAVINGS GOALS -->
+
+    <section class="section">
+
+        <h2>Savings Goals Overview</h2>
+
+        <p>
+            Track your savings targets, monitor your progress
+            and see how much remains for each goal.
+        </p>
+
+        <div class="savings-summary">
+
+            <div class="savings-summary-card">
+                <p>Total Savings Goals</p>
+                <h3 class="savings-purple"
+                    th:text="${dashboard.totalSavingsGoals}">0</h3>
+            </div>
+
+            <div class="savings-summary-card">
+                <p>Total Target Amount</p>
+                <h3 class="savings-blue">
+                    ₹
+                    <span th:text="${#numbers.formatDecimal(dashboard.totalTargetAmount, 1, 2)}">0.00</span>
+                </h3>
+            </div>
+
+            <div class="savings-summary-card">
+                <p>Total Saved Amount</p>
+                <h3 class="savings-green">
+                    ₹
+                    <span th:text="${#numbers.formatDecimal(dashboard.totalSavedAmount, 1, 2)}">0.00</span>
+                </h3>
+            </div>
+
+            <div class="savings-summary-card">
+                <p>Remaining Savings Amount</p>
+                <h3 class="savings-orange">
+                    ₹
+                    <span th:text="${#numbers.formatDecimal(dashboard.totalRemainingAmount, 1, 2)}">0.00</span>
+                </h3>
+            </div>
+
+        </div>
+
+        <div class="overall-savings">
+
+            <div class="overall-savings-header">
+                <h3>Overall Savings Progress</h3>
+
+                <span>
+                    <span th:text="${#numbers.formatDecimal(dashboard.overallSavingsProgress, 1, 2)}">0.00</span>%
+                </span>
+            </div>
+
+            <div class="savings-progress">
+                <div class="overall-savings-fill"
+                     th:style="|width:${dashboard.overallSavingsProgress > 100 ? 100 : (dashboard.overallSavingsProgress < 0 ? 0 : dashboard.overallSavingsProgress)}%|">
+                </div>
+            </div>
+
+            <p class="savings-note">
+                Overall progress is calculated using the total saved amount
+                compared with the combined target amount.
+            </p>
+
+        </div>
+
+        <div class="savings-goal-list">
+
+            <h3>Individual Savings Goals</h3>
+
+            <div th:each="goal : ${dashboard.savingsGoals}"
+                 class="savings-goal-card">
+
+                <div class="savings-goal-header">
+                    <h3 th:text="${goal.goal_name}">Savings Goal</h3>
+
+                    <span class="goal-status"
+                          th:classappend="${goal.goal_status == 'Completed'} ? ' goal-completed' : ' goal-progressing'"
+                          th:text="${goal.goal_status}">
+                        In Progress
+                    </span>
+                </div>
+
+                <div class="savings-goal-details">
+
+                    <div class="savings-goal-detail">
+                        <p>Target Amount</p>
+                        <h4>
+                            ₹
+                            <span th:text="${#numbers.formatDecimal(goal.target_amount, 1, 2)}">0.00</span>
+                        </h4>
+                    </div>
+
+                    <div class="savings-goal-detail">
+                        <p>Saved Amount</p>
+                        <h4 style="color:#36d6a0;">
+                            ₹
+                            <span th:text="${#numbers.formatDecimal(goal.saved_amount, 1, 2)}">0.00</span>
+                        </h4>
+                    </div>
+
+                    <div class="savings-goal-detail">
+                        <p>Remaining Amount</p>
+                        <h4 style="color:#ff9f40;">
+                            ₹
+                            <span th:text="${#numbers.formatDecimal(goal.remaining_amount, 1, 2)}">0.00</span>
+                        </h4>
+                    </div>
+
+                    <div class="savings-goal-detail">
+                        <p>Target Date</p>
+                        <h4>
+                            <span th:if="${goal.target_date != null}"
+                                  th:text="${goal.target_date}"></span>
+                            <span th:unless="${goal.target_date != null}">Not set</span>
+                        </h4>
+                    </div>
+
+                </div>
+
+                <div class="goal-progress-label">
+                    <span>Goal Progress</span>
+                    <span>
+                        <span th:text="${#numbers.formatDecimal(goal.progress, 1, 2)}">0.00</span>%
+                    </span>
+                </div>
+
+                <div class="savings-progress">
+                    <div class="savings-progress-fill"
+                         th:style="|width:${goal.progress > 100 ? 100 : (goal.progress < 0 ? 0 : goal.progress)}%|">
+                    </div>
+                </div>
+
+            </div>
+
+            <div th:if="${#lists.isEmpty(dashboard.savingsGoals)}"
+                 class="savings-empty">
+
+                <p>No savings goals have been created yet.</p>
+                <p>Create your first savings goal to start tracking your savings progress.</p>
+                <a href="/savings-goals">Create Savings Goal →</a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- RECENT TRANSACTIONS -->
+
+    <section class="section">
+
+        <h2>Recent Transactions</h2>
+        <p>View your latest 10 income and expense transactions.</p>
+
+        <div class="table-container">
+
+            <table class="transaction-table">
+
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Account</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="transaction : ${dashboard.recentTransactions}">
+
+                        <td>
+                            <span class="type"
+                                  th:classappend="${transaction.transaction_type == 'Income'} ? ' income-type' : ' expense-type'"
+                                  th:text="${transaction.transaction_type}">
+                                Income
+                            </span>
+                        </td>
+
+                        <td th:text="${transaction.transaction_date}">2026-12-15</td>
+
+                        <td th:text="${transaction.category}">Category</td>
+
+                        <td th:class="${transaction.transaction_type == 'Income'} ? 'income-amount' : 'expense-amount'">
+                            <span th:if="${transaction.transaction_type == 'Income'}">+</span>
+                            <span th:if="${transaction.transaction_type == 'Expense'}">-</span>
+                            ₹
+                            <span th:text="${#numbers.formatDecimal(transaction.amount, 1, 2)}">0.00</span>
+                        </td>
+
+                        <td th:text="${transaction.account}">Account</td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(dashboard.recentTransactions)}">
+                        <td colspan="5" class="empty-message">
+                            No transactions available yet.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<!-- LIVE CHART DATA FROM MYSQL -->
+
+<script th:inline="javascript">
+
+    const monthlyTrend =
+        /*[[${dashboard.savingsTrend}]]*/ [];
+
+    const expenseCategoryData =
+        /*[[${dashboard.expenseCategories}]]*/ [];
+
+    window.fintrackChartData = {
+
+        currency: "INR",
+
+        labels: monthlyTrend.map(item => item.month),
+
+        income: monthlyTrend.map(
+            item => Number(item.income) || 0
+        ),
+
+        expenses: monthlyTrend.map(
+            item => Number(item.expenses) || 0
+        ),
+
+        categoryTotals: expenseCategoryData.map(item => ({
+            category: item.category,
+            amount: Number(item.total) || 0
+        }))
+
+    };
+
+    console.log(
+        "FinTrack live chart data:",
+        window.fintrackChartData
+    );
+
+</script>
+
+<!-- CHART INITIALIZATION -->
+
+<script>
+
+(function () {
+
+    "use strict";
+
+    function formatINR(value) {
+
+        return new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: "INR",
+            maximumFractionDigits: 0
+        }).format(value);
+
+    }
+
+    function showMessage(containerId, message) {
+
+        const container =
+            document.getElementById(containerId);
+
+        if (!container) return;
+
+        container.innerHTML = "";
+
+        const paragraph =
+            document.createElement("p");
+
+        paragraph.className = "empty-message";
+        paragraph.textContent = message;
+
+        container.appendChild(paragraph);
+
+    }
+
+    function initializeCharts() {
+
+        console.log(
+            "Initializing FinTrack charts:",
+            window.fintrackChartData
+        );
+
+        if (typeof Chart === "undefined") {
+
+            console.error("Chart.js is not available.");
+
+            showMessage(
+                "savingsChartContainer",
+                "Chart.js could not load. Check your internet connection."
+            );
+
+            showMessage(
+                "expenseChartContainer",
+                "Chart.js could not load. Check your internet connection."
+            );
+
+            return;
+
+        }
+
+        const data = window.fintrackChartData;
+
+        if (
+            !data ||
+            !Array.isArray(data.labels) ||
+            !Array.isArray(data.income) ||
+            !Array.isArray(data.expenses) ||
+            !Array.isArray(data.categoryTotals)
+        ) {
+
+            console.error("Chart data is missing or invalid.");
+
+            showMessage(
+                "savingsChartContainer",
+                "Unable to load monthly chart data."
+            );
+
+            showMessage(
+                "expenseChartContainer",
+                "Unable to load expense category data."
+            );
+
+            return;
+
+        }
+
+        const savings = data.income.map((income, index) => {
+            return income - (data.expenses[index] || 0);
+        });
+
+        // MONTHLY SAVINGS TREND
+
+        const savingsCanvas =
+            document.getElementById("savingsChart");
+
+        if (savingsCanvas) {
+
+            if (data.labels.length === 0) {
+
+                showMessage(
+                    "savingsChartContainer",
+                    "No monthly transaction data available yet."
+                );
+
+            } else {
+
+                const existingChart =
+                    Chart.getChart(savingsCanvas);
+
+                if (existingChart) {
+                    existingChart.destroy();
+                }
+
+                new Chart(savingsCanvas, {
+
+                    type: "line",
+
+                    data: {
+
+                        labels: data.labels,
+
+                        datasets: [
+
+                            {
+                                label: "Income",
+                                data: data.income,
+                                borderColor: "#36d6a0",
+                                backgroundColor: "rgba(54,214,160,0.12)",
+                                borderWidth: 3,
+                                pointRadius: 5,
+                                pointHoverRadius: 7,
+                                tension: 0.4,
+                                fill: false
+                            },
+
+                            {
+                                label: "Expenses",
+                                data: data.expenses,
+                                borderColor: "#ff6b81",
+                                backgroundColor: "rgba(255,107,129,0.12)",
+                                borderWidth: 3,
+                                pointRadius: 5,
+                                pointHoverRadius: 7,
+                                tension: 0.4,
+                                fill: false
+                            },
+
+                            {
+                                label: "Savings",
+                                data: savings,
+                                borderColor: "#a18aff",
+                                backgroundColor: "rgba(161,138,255,0.15)",
+                                borderWidth: 3,
+                                pointRadius: 5,
+                                pointHoverRadius: 7,
+                                tension: 0.4,
+                                fill: true
+                            }
+
+                        ]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        interaction: {
+                            intersect: false,
+                            mode: "index"
+                        },
+
+                        plugins: {
+
+                            legend: {
+                                position: "top",
+                                labels: {
+                                    color: "#ffffff",
+                                    padding: 20,
+                                    usePointStyle: true
+                                }
+                            },
+
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.dataset.label + ": " +
+                                            formatINR(context.raw);
+                                    }
+                                }
+                            }
+
+                        },
+
+                        scales: {
+
+                            x: {
+                                ticks: {
+                                    color: "#aaaec2"
+                                },
+                                grid: {
+                                    color: "rgba(255,255,255,0.06)"
+                                }
+                            },
+
+                            y: {
+                                ticks: {
+                                    color: "#aaaec2",
+                                    callback: function(value) {
+                                        return formatINR(value);
+                                    }
+                                },
+                                grid: {
+                                    color: "rgba(255,255,255,0.06)"
+                                }
+                            }
+
+                        }
+
+                    }
+
+                });
+
+            }
+
+        }
+
+        // EXPENSE CATEGORY BREAKDOWN
+
+        const expenseCanvas =
+            document.getElementById("expenseCategoryChart");
+
+        if (expenseCanvas) {
+
+            if (data.categoryTotals.length === 0) {
+
+                showMessage(
+                    "expenseChartContainer",
+                    "No expense records available for the selected date range."
+                );
+
+            } else {
+
+                const existingChart =
+                    Chart.getChart(expenseCanvas);
+
+                if (existingChart) {
+                    existingChart.destroy();
+                }
+
+                new Chart(expenseCanvas, {
+
+                    type: "doughnut",
+
+                    data: {
+
+                        labels: data.categoryTotals.map(
+                            item => item.category
+                        ),
+
+                        datasets: [{
+
+                            label: "Expenses",
+
+                            data: data.categoryTotals.map(
+                                item => item.amount
+                            ),
+
+                            backgroundColor: [
+                                "#8264ff",
+                                "#36d6a0",
+                                "#ff6b81",
+                                "#ffc857",
+                                "#36a2eb",
+                                "#ff9f40",
+                                "#c084fc",
+                                "#4dd0e1",
+                                "#f472b6",
+                                "#a3e635"
+                            ],
+
+                            borderColor: "#232a44",
+                            borderWidth: 3,
+                            hoverOffset: 12
+
+                        }]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: "58%",
+
+                        plugins: {
+
+                            legend: {
+                                position: "bottom",
+                                labels: {
+                                    color: "#ffffff",
+                                    padding: 18,
+                                    usePointStyle: true
+                                }
+                            },
+
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.label + ": " +
+                                            formatINR(context.raw);
+                                    }
+                                }
+                            }
+
+                        }
+
+                    }
+
+                });
+
+            }
+
+        }
+
+        console.log(
+            "FinTrack live charts initialized successfully."
+        );
+
+    }
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeCharts,
+            { once: true }
+        );
+
+    } else {
+
+        initializeCharts();
+
+    }
+
+})();
+
+</script>
+
+</body>
+</html>

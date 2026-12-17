@@ -1,0 +1,396 @@
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTrack - Income Management</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #14192d;
+            color: white;
+        }
+
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            position: fixed;
+            background: #0f1323;
+            padding: 30px 20px;
+            overflow-y: auto;
+        }
+
+        .logo {
+            color: #8264ff;
+            font-size: 27px;
+            font-weight: bold;
+            margin-bottom: 35px;
+        }
+
+        .menu a {
+            display: block;
+            color: #c5c8d6;
+            text-decoration: none;
+            padding: 14px;
+            margin: 7px 0;
+            border-radius: 8px;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #292447;
+            color: white;
+        }
+
+        .main {
+            margin-left: 240px;
+            padding: 35px;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header p {
+            color: #aaaec2;
+            margin-top: 8px;
+        }
+
+        .panel {
+            background: #232a44;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            border: 1px solid #343b59;
+        }
+
+        .panel h2 {
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .field label {
+            display: block;
+            color: #c5c8d6;
+            margin-bottom: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #454c68;
+            background: #14192d;
+            color: white;
+            border-radius: 7px;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #8264ff;
+        }
+
+        input[type="number"] {
+            font-size: 16px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        button {
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            background: #8264ff;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #6c4ee8;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+        }
+
+        .success {
+            background: #174b38;
+            color: #a5f3cf;
+        }
+
+        .error {
+            background: #572b38;
+            color: #ffc0cb;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #3a4260;
+        }
+
+        th {
+            color: #a18aff;
+        }
+
+        td {
+            color: #e0e2ec;
+        }
+
+        .edit {
+            color: #a18aff;
+            text-decoration: none;
+            margin-right: 10px;
+        }
+
+        .delete {
+            background: #b83d55;
+            padding: 8px 12px;
+        }
+
+        .delete:hover {
+            background: #962e43;
+        }
+
+        .empty {
+            text-align: center;
+            color: #aaaec2;
+            padding: 25px;
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .menu {
+                display: flex;
+                flex-wrap: wrap;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">FinTrack</div>
+
+        <nav class="menu">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/income" class="active">Income</a>
+            <a href="/expenses">Expenses</a>
+            <a href="/accounts">Accounts</a>
+            <a href="/transfers">Transfers</a>
+            <a href="/budgets">Budgets</a>
+            <a href="/savings-goals">Savings Goals</a>
+            <a href="/transactions">Transaction History</a>
+            <a href="/reports">Reports</a>
+            <a href="/settings">Settings</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+
+        <div class="header">
+            <h1>Income Management</h1>
+            <p>Record and manage all your income transactions.</p>
+        </div>
+
+        <div th:if="${success}" class="message success"
+             th:text="${success}"></div>
+
+        <div th:if="${error}" class="message error"
+             th:text="${error}"></div>
+
+        <section class="panel">
+
+            <h2>Add New Income</h2>
+
+            <form action="/income/add" method="post">
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label>Income Date</label>
+                        <input type="date"
+                               name="incomeDate"
+                               required>
+                    </div>
+
+                    <div class="field">
+                        <label>Amount (₹)</label>
+
+                        <input type="number"
+                               name="amount"
+                               min="0.01"
+                               max="99999999.99"
+                               step="any"
+                               placeholder="Example: 25000"
+                               required>
+                    </div>
+
+                    <div class="field">
+                        <label>Income Source</label>
+                        <input type="text"
+                               name="source"
+                               maxlength="100"
+                               placeholder="Salary, Freelancing, etc.">
+                    </div>
+
+                    <div class="field">
+                        <label>Category</label>
+                        <select name="category">
+                            <option value="">Select Category</option>
+                            <option>Salary</option>
+                            <option>Business</option>
+                            <option>Freelancing</option>
+                            <option>Investment</option>
+                            <option>Interest</option>
+                            <option>Gift</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Account</label>
+                        <input type="text"
+                               name="account"
+                               maxlength="50"
+                               placeholder="Enter account name">
+                    </div>
+
+                    <div class="field full">
+                        <label>Notes</label>
+                        <textarea name="notes"
+                                  maxlength="255"
+                                  placeholder="Additional details"></textarea>
+                    </div>
+
+                    <div class="field full">
+                        <button type="submit">+ Add Income</button>
+                    </div>
+
+                </div>
+            </form>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Income History</h2>
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Date</th>
+                            <th>Source</th>
+                            <th>Category</th>
+                            <th>Account</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="item : ${incomeList}">
+
+                            <td th:text="${item.incomeId}"></td>
+                            <td th:text="${item.incomeDate}"></td>
+                            <td th:text="${item.source ?: '-'}"></td>
+                            <td th:text="${item.category ?: '-'}"></td>
+                            <td th:text="${item.account ?: '-'}"></td>
+
+                            <td>
+                                ₹ <span th:text="${#numbers.formatDecimal(item.amount, 1, 2)}"></span>
+                            </td>
+
+                            <td>
+                                <a class="edit"
+                                   th:href="@{/income/edit/{id}(id=${item.incomeId})}">
+                                    Edit
+                                </a>
+
+                                <form th:action="@{/income/delete/{id}(id=${item.incomeId})}"
+                                      method="post"
+                                      style="display:inline"
+                                      onsubmit="return confirm('Delete this income record?');">
+
+                                    <button class="delete" type="submit">
+                                        Delete
+                                    </button>
+
+                                </form>
+                            </td>
+
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(incomeList)}">
+                            <td colspan="7" class="empty">
+                                No income records found.
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>
